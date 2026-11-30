@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SUARA SEKITAR - Platform pengaduan lingkungan dan infrastruktur Kabupaten Banyumas.">
+  <title>SUARA SEKITAR | Kabupaten Banyumas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="logo-banyumas.png" alt="Logo Kabupaten Banyumas" class="brand-logo">
+      <div>
+        <strong>SUARA</strong>
+        <strong>SEKITAR</strong>
+        <small>Kabupaten Banyumas</small>
+      </div>
+    </div>
+
+    <div class="sidebar-label">MENU UTAMA</div>
+    <nav class="side-nav" id="mainNav">
+      <button class="nav-item active" data-section="dashboard">
+        <span>▦</span> Dashboard
+      </button>
+      <button class="nav-item" data-section="buat-laporan">
+        <span>＋</span> Buat Pengaduan
+      </button>
+      <button class="nav-item" data-section="pantau-laporan">
+        <span>⌕</span> Pantau Laporan
+      </button>
+      <button class="nav-item" data-section="laporan-publik">
+        <span>▤</span> Laporan Publik
+      </button>
+      <button class="nav-item" data-section="peta-laporan">
+        <span>⌖</span> Peta Pengaduan
+      </button>
+      <button class="nav-item" data-section="riwayat">
+        <span>◷</span> Riwayat Saya
+      </button>
+
+      <div class="sidebar-label admin-label">PENGELOLAAN</div>
+      <button class="nav-item admin-only" data-section="admin-overview">
+        <span>▣</span> Dashboard Pemerintah
+      </button>
+      <button class="nav-item admin-only" data-section="admin-masuk">
+        <span>▥</span> Pengaduan Masuk
+      </button>
+      <button class="nav-item admin-only" data-section="admin-monitoring">
+        <span>◉</span> Monitoring
+      </button>
+      <button class="nav-item admin-only" data-section="admin-statistik">
+        <span>▤</span> Statistik Laporan
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-note">
+        <span>📍</span>
+        <p>Suara warga, aksi nyata untuk Banyumas yang lebih baik.</p>
+      </div>
+      <button class="nav-item" id="roleSwitch">
+        <span>⇄</span> Ganti Tampilan
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button>
+        <div>
+          <span class="top-eyebrow">KABUPATEN BANYUMAS</span>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-box">
+          <span>⌕</span>
+          <input type="search" id="globalSearch" placeholder="Cari nomor tiket atau laporan...">
+        </div>
+        <span class="role-chip" id="roleLabel">Masyarakat</span>
+        <div class="profile">
+          <div class="profile-avatar">👤</div>
+          <div>
+            <strong id="profileName">Pengunjung</strong>
+            <small id="profileRole">Masyarakat</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- DASHBOARD MASYARAKAT -->
+      <section class="page-section active" id="dashboard">
+        <div class="welcome-banner">
+          <div>
+            <span class="eyebrow">SELAMAT DATANG DI SUARA SEKITAR</span>
+            <h2>Suarakan Masalah di Sekitarmu!</h2>
+            <p>Laporkan permasalahan lingkungan dan infrastruktur di Kabupaten Banyumas. Pantau prosesnya sampai selesai.</p>
+            <button class="btn btn-white" data-go="buat-laporan">+ Buat Pengaduan</button>
+          </div>
+          <div class="welcome-illustration">📍</div>
+        </div>
+
+        <div class="section-title-row">
+          <div>
+            <h2>Ringkasan Pengaduan</h2>
+            <p>Informasi laporan masyarakat secara keseluruhan.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card blue-stat">
+            <div class="stat-top"><span>Total Laporan</span><span>▤</span></div>
+            <strong id="totalReports">0</strong>
+            <small>Seluruh laporan masuk</small>
+          </article>
+          <article class="stat-card orange-stat">
+            <div class="stat-top"><span>Menunggu Proses</span><span>◷</span></div>
+            <strong id="pendingReports">0</strong>
+            <small>Perlu diverifikasi</small>
+          </article>
+          <article class="stat-card cyan-stat">
+            <div class="stat-top"><span>Dalam Penanganan</span><span>↻</span></div>
+            <strong id="processReports">0</strong>
+            <small>Sedang ditindaklanjuti</small>
+          </article>
+          <article class="stat-card green-stat">
+            <div class="stat-top"><span>Laporan Selesai</span><span>✓</span></div>
+            <strong id="completedReports">0</strong>
+            <small>Telah diselesaikan</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Aktivitas Laporan</h3>
+                <p>Jumlah laporan berdasarkan status</p>
+              </div>
+            </div>
+            <div id="statusChart" class="chart-area">
+              <div class="empty-state">Belum ada data laporan.</div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Kategori Pengaduan</h3>
+                <p>Jenis masalah yang dilaporkan</p>
+              </div>
+            </div>
+            <div id="categoryChart" class="category-chart">
+              <div class="empty-state">Belum ada data kategori.</div>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Pengaduan Terbaru</h3>
+              <p>Laporan yang baru disampaikan masyarakat</p>
+            </div>
+            <button class="text-button" data-go="laporan-publik">Lihat semua →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nomor Tiket</th>
+                  <th>Judul Laporan</th>
+                  <th>Kategori</th>
+                  <th>Tanggal</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentReports">
+                <tr><td colspan="5" class="empty-cell">Belum ada laporan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- BUAT LAPORAN -->
+      <section class="page-section" id="buat-laporan">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">PARTISIPASI MASYARAKAT</span>
+            <h2>Buat Pengaduan Baru</h2>
+            <p>Isi informasi permasalahan secara jelas dan lengkap.</p>
+          </div>
+        </div>
+
+        <div class="panel form-panel">
+          <form id="reportForm">
+            <h3>1. Identitas Pelapor</h3>
+            <p class="form-help">Kamu dapat menyampaikan laporan dengan identitas atau secara anonim.</p>
+
+            <div class="identity-options">
+              <label class="identity-option">
+                <input type="radio" name="identity" value="identified" checked>
+                <span><strong>Dengan Identitas</strong><small>Nama pelapor dicatat untuk keperluan komunikasi.</small></span>
+              </label>
+              <label class="identity-option">
+                <input type="radio" name="identity" value="anonymous">
+                <span><strong>Secara Anonim</strong><small>Nama dan kontak tidak dicantumkan.</small></span>
+              </label>
+            </div>
+
+            <div id="identityFields" class="form-grid">
+              <div class="form-field">
+                <label for="reporterName">Nama Pelapor *</label>
+                <input id="reporterName" type="text" placeholder="Masukkan nama">
+              </div>
+              <div class="form-field">
+                <label for="reporterContact">Nomor HP / WhatsApp</label>
+                <input id="reporterContact" type="tel" placeholder="08xxxxxxxxxx">
+              </div>
+            </div>
+
+            <hr>
+            <h3>2. Informasi Pengaduan</h3>
+
+            <div class="form-field">
+              <label for="title">Judul Laporan *</label>
+              <input id="title" type="text" required placeholder="Contoh: Jalan berlubang di Desa Pliken">
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="category">Kategori Permasalahan *</label>
+                <select id="category" required>
+                  <option value="">Pilih kategori</option>
+                  <option>Jalan Rusak</option>
+                  <option>Sampah</option>
+                  <option>Drainase</option>
+                  <option>Lampu Jalan</option>
+                  <option>Pohon Berbahaya</option>
+                  <option>Fasilitas Umum</option>
+                  <option>Ketertiban Umum</option>
+                  <option>Lainnya</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Instansi Tujuan Sementara</label>
+                <div id="agencyPreview" class="agency-preview">Pilih kategori untuk melihat instansi terkait.</div>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="description">Deskripsi Permasalahan *</label>
+              <textarea id="description" rows="5" required placeholder="Jelaskan kondisi, waktu kejadian, dan dampak permasalahan..."></textarea>
+            </div>
+
+            <hr>
+            <h3>3. Lokasi Permasalahan</h3>
+            <div class="location-tabs">
+              <button type="button" class="location-tab active" data-mode="manual">Ketik Lokasi</button>
+              <button type="button" class="location-tab" data-mode="map">Pilih di Peta</button>
+            </div>
+
+            <div id="manualLocation" class="location-panel">
+              <div class="form-field">
+                <label for="location">Alamat / Nama Lokasi *</label>
+                <input id="location" type="text" placeholder="Contoh: Jalan Raya Sokaraja, Banyumas">
+              </div>
+            </div>
+
+            <div id="mapLocation" class="location-panel hidden">
+              <p class="form-help">Klik peta untuk menentukan titik lokasi pengaduan.</p>
+              <div id="reportMap" class="map-box"></div>
+              <p id="coordinateInfo" class="coordinate-info">Belum ada titik lokasi dipilih.</p>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="district">Kecamatan</label>
+                <input id="district" type="text" placeholder="Nama kecamatan">
+              </div>
+              <div class="form-field">
+                <label for="locationDetail">Detail Lokasi</label>
+                <input id="locationDetail" type="text" placeholder="Contoh: dekat balai desa">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="photo">Foto Bukti (Opsional)</label>
+              <input id="photo" type="file" accept="image/*">
+              <small class="form-help">Ukuran maksimal 1,5 MB.</small>
+              <div id="photoPreview"></div>
+            </div>
+
+            <div id="formMessage" class="form-message" role="status"></div>
+            <button class="btn btn-primary submit-button" type="submit">Kirim Pengaduan</button>
+            <p class="privacy-note">Simpan nomor tiket setelah laporan berhasil dikirim untuk memantau perkembangannya.</p>
+          </form>
+        </div>
+      </section>
+
+      <!-- PANTAU LAPORAN -->
+      <section class="page-section" id="pantau-laporan">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">PELACAKAN PENGADUAN</span>
+            <h2>Pantau Status Laporan</h2>
+            <p>Masukkan nomor tiket untuk melihat perkembangan laporan.</p>
+          </div>
+        </div>
+        <div class="panel narrow-panel">
+          <form id="trackingForm" class="tracking-form">
+            <label for="ticketInput">Nomor Tiket Pengaduan</label>
+            <div class="input-action">
+              <input id="ticketInput" type="text" required placeholder="Contoh: SS-2026-123456">
+              <button class="btn btn-primary" type="submit">Lacak</button>
+            </div>
+          </form>
+          <div id="trackingResult"></div>
+        </div>
+      </section>
+
+      <!-- LAPORAN PUBLIK -->
+      <section class="page-section" id="laporan-publik">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">TRANSPARANSI</span>
+            <h2>Laporan Publik</h2>
+            <p>Lihat laporan yang disampaikan masyarakat.</p>
+          </div>
+        </div>
+        <div class="filter-row">
+          <input id="publicSearch" type="search" placeholder="Cari judul, tiket, atau lokasi...">
+          <select id="categoryFilter">
+            <option value="">Semua Kategori</option>
+            <option>Jalan Rusak</option>
+            <option>Sampah</option>
+            <option>Drainase</option>
+            <option>Lampu Jalan</option>
+            <option>Pohon Berbahaya</option>
+            <option>Fasilitas Umum</option>
+            <option>Ketertiban Umum</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div id="reportList" class="report-grid"></div>
+      </section>
+
+      <!-- PETA PENGADUAN -->
+      <section class="page-section" id="peta-laporan">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">PEMETAAN WILAYAH</span>
+            <h2>Peta Persebaran Pengaduan</h2>
+            <p>Lihat titik laporan yang lokasinya dipilih melalui peta.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div id="publicMap" class="map-box large-map"></div>
+          <div class="map-legend">
+            <span>📍 Titik lokasi pengaduan</span>
+            <span id="mapReportCount">0 laporan bertitik lokasi</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIWAYAT SAYA -->
+      <section class="page-section" id="riwayat">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">RIWAYAT PENGADUAN</span>
+            <h2>Riwayat Laporan Saya</h2>
+            <p>Cari laporan menggunakan nomor tiket yang kamu simpan.</p>
+          </div>
+        </div>
+        <div class="panel narrow-panel">
+          <label for="citizenTicket">Nomor Tiket</label>
+          <div class="input-action">
+            <input id="citizenTicket" type="text" placeholder="Masukkan nomor tiket">
+            <button class="btn btn-primary" type="button" id="citizenSearchBtn">Cari</button>
+          </div>
+          <div id="citizenHistory"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN OVERVIEW -->
+      <section class="page-section" id="admin-overview">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">PUSAT PENGELOLAAN PENGADUAN</span>
+            <h2>Dashboard Pemerintah</h2>
+            <p>Ringkasan pengaduan masyarakat Kabupaten Banyumas.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card blue-stat"><div class="stat-top"><span>Total Laporan</span><span>▤</span></div><strong id="adminTotal">0</strong><small>Semua laporan</small></article>
+          <article class="stat-card orange-stat"><div class="stat-top"><span>Laporan Baru</span><span>◷</span></div><strong id="adminNew">0</strong><small>Menunggu verifikasi</small></article>
+          <article class="stat-card cyan-stat"><div class="stat-top"><span>Dalam Proses</span><span>↻</span></div><strong id="adminProcess">0</strong><small>Sedang ditangani</small></article>
+          <article class="stat-card green-stat"><div class="stat-top"><span>Selesai</span><span>✓</span></div><strong id="adminDone">0</strong><small>Telah diselesaikan</small></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Persebaran Laporan</h3><p>Peta lokasi pengaduan masyarakat</p></div></div>
+            <div id="adminMap" class="map-box"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Distribusi Instansi</h3><p>Jumlah laporan berdasarkan OPD tujuan</p></div></div>
+            <div id="agencyChart" class="category-chart"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ADMIN PENGADUAN MASUK -->
+      <section class="page-section" id="admin-masuk">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">PENGELOLAAN PENGADUAN</span>
+            <h2>Pengaduan Masuk</h2>
+            <p>Verifikasi dan teruskan laporan kepada instansi yang berwenang.</p>
+          </div>
+        </div>
+        <div class="filter-row">
+          <input id="adminSearch" type="search" placeholder="Cari tiket, judul, atau lokasi...">
+          <select id="adminFilter">
+            <option value="">Semua Status</option>
+            <option>Laporan Masuk</option>
+            <option>Diverifikasi</option>
+            <option>Diteruskan ke OPD</option>
+            <option>Dalam Penanganan</option>
+            <option>Menunggu Tindak Lanjut</option>
+            <option>Selesai</option>
+            <option>Tidak Dapat Ditindaklanjuti</option>
+          </select>
+        </div>
+        <div id="adminReportList" class="admin-report-list"></div>
+      </section>
+
+      <!-- ADMIN MONITORING -->
+      <section class="page-section" id="admin-monitoring">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">PENGAWASAN TINDAK LANJUT</span>
+            <h2>Monitoring Pengaduan</h2>
+            <p>Pantau status setiap laporan dan perkembangan penyelesaiannya.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tiket</th><th>Permasalahan</th><th>Instansi</th><th>Status</th><th>Terakhir Diperbarui</th></tr></thead>
+              <tbody id="monitoringTable"><tr><td colspan="5" class="empty-cell">Belum ada laporan.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN STATISTIK -->
+      <section class="page-section" id="admin-statistik">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">DATA DAN EVALUASI</span>
+            <h2>Statistik Pengaduan</h2>
+            <p>Rekapitulasi kategori dan status laporan masyarakat.</p>
+          </div>
+          <button class="btn btn-secondary" id="exportCsv">Unduh CSV</button>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel"><div class="panel-heading"><h3>Menurut Kategori</h3></div><div id="adminCategoryChart" class="category-chart"></div></article>
+          <article class="panel"><div class="panel-heading"><h3>Menurut Status</h3></div><div id="adminStatusChart" class="category-chart"></div></article>
+        </div>
+      </section>
+
+      <!-- SECTION MITRA OPD -->
+      <section class="page-section" id="mitra-opd">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">KOORDINASI INSTANSI</span>
+            <h2>Dinas dan Instansi Terkait</h2>
+            <p>Pengaduan dikelompokkan berdasarkan bidang kewenangan instansi.</p>
+          </div>
+        </div>
+        <div class="agency-grid">
+          <article class="agency-card"><div class="agency-icon">🛣️</div><h3>Dinas Pekerjaan Umum</h3><p>Infrastruktur jalan dan drainase sesuai kewenangan.</p><span>Jalan Rusak • Drainase</span></article>
+          <article class="agency-card"><div class="agency-icon">🌳</div><h3>Dinas Lingkungan Hidup</h3><p>Persampahan, kebersihan, dan persoalan lingkungan sesuai kewenangan.</p><span>Sampah • Lingkungan</span></article>
+          <article class="agency-card"><div class="agency-icon">💡</div><h3>Dinas Perhubungan</h3><p>Perlengkapan dan fasilitas pendukung lalu lintas sesuai kewenangan.</p><span>Lampu Jalan</span></article>
+          <article class="agency-card"><div class="agency-icon">⚖️</div><h3>Satuan Polisi Pamong Praja</h3><p>Ketertiban umum dan ketenteraman masyarakat sesuai kewenangan.</p><span>Ketertiban Umum</span></article>
+          <article class="agency-card"><div class="agency-icon">🏢</div><h3>OPD Teknis Lainnya</h3><p>Pengaduan lintas bidang akan diverifikasi dan diarahkan sesuai kewenangan.</p><span>Fasilitas Umum • Lainnya</span></article>
+        </div>
+        <div class="info-note"><strong>Alur koordinasi:</strong> Pengelola SUARA SEKITAR menerima dan memverifikasi laporan, lalu meneruskannya kepada OPD terkait untuk ditindaklanjuti. Koneksi sistem antarinstansi masih merupakan rencana pengembangan.</div>
+      </section>
+
+      <footer class="app-footer">
+        <div class="footer-brand"><img src="logo-banyumas.png" alt="Logo Banyumas"><div><strong>SUARA SEKITAR</strong><small>Kabupaten Banyumas</small></div></div>
+        <p>Bukan Sekadar Melapor, Bersama Mengawal Perubahan.</p>
+        <small>© 2026 SUARA SEKITAR — Prototipe Platform Pengaduan Masyarakat.</small>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
